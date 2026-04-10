@@ -1,0 +1,59 @@
+plugins {
+    id 'java'
+    id 'java-library'
+    id 'org.springframework.boot' version '3.2.5' apply false
+    id 'io.spring.dependency-management' version '1.1.4' apply false
+    id 'com.diffplug.spotless' version '6.25.0' apply false
+}
+
+allprojects {
+    group = 'de.hainam.learn.springboot'
+    version = '0.0.1-SNAPSHOT'
+
+    repositories { mavenCentral() }
+}
+
+ext {
+    springframeworkVersion = '3.2.5'
+    projectlombokBindingVersion = '0.2.0'
+    projectlombokVersion = '1.18.30'
+    mapstructVersion = '1.5.5.Final'
+    googleJavaFormatVersion = '1.17.0'
+}
+
+subprojects {
+    apply plugin: 'java'
+    apply plugin: 'java-library'
+    apply plugin: 'io.spring.dependency-management'
+    apply plugin: 'com.diffplug.spotless'
+
+    java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
+
+    dependencyManagement {
+        imports {
+            mavenBom "org.springframework.boot:spring-boot-dependencies:${springframeworkVersion}"
+        }
+
+        dependencies {
+            dependency "org.projectlombok:lombok:${projectlombokVersion}"
+            dependency "org.mapstruct:mapstruct:${mapstructVersion}"
+            dependency "org.mapstruct:mapstruct-processor:${mapstructVersion}"
+            dependency "org.projectlombok:lombok-mapstruct-binding:${projectlombokBindingVersion}"
+        }
+    }
+
+    spotless {
+        java {
+            googleJavaFormat(googleJavaFormatVersion)
+            removeUnusedImports()
+            trimTrailingWhitespace()
+            endWithNewline()
+        }
+    }
+
+    tasks.named('build') {
+        dependsOn 'spotlessApply'
+    }
+
+    tasks.withType(Test).configureEach { useJUnitPlatform() }
+}
